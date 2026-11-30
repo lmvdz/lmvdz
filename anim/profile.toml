@@ -1,0 +1,69 @@
+# lmvdz profile loop: nine reference images as point clouds, each held 5 s with its own
+# animation, joined by 1.5 s glitch morphs. Loop period T = 9 * 6.5 = 58.5 s; every
+# time-dependent term has a period dividing T, and the last morph lands on ref01, so frame
+# T equals frame 0.
+#
+#   pck render profile.toml --sequence frames --frames 1404 --dt 0.041666667   (24 fps)
+version = 1
+
+[assets.ref01]
+path = "clouds/ref01.ply"
+point_mass = "equal"
+[assets.ref02]
+path = "clouds/ref02.ply"
+point_mass = "equal"
+[assets.ref03]
+path = "clouds/ref03.ply"
+point_mass = "equal"
+[assets.ref04]
+path = "clouds/ref04.ply"
+point_mass = "equal"
+[assets.ref05]
+path = "clouds/ref05.ply"
+point_mass = "equal"
+[assets.ref06]
+path = "clouds/ref06.ply"
+point_mass = "equal"
+[assets.ref07]
+path = "clouds/ref07.ply"
+point_mass = "equal"
+[assets.ref08]
+path = "clouds/ref08.ply"
+point_mass = "equal"
+[assets.ref09]
+path = "clouds/ref09.ply"
+point_mass = "equal"
+
+[[object]]
+name = "piece"
+source = "ref01"
+unlit = true
+two_sided = true
+point_size = 1.0
+script_file = "piece.pcks"
+# Matches the sway loop in piece.pcks, which swings between -5 and +5 degrees.
+rotation = [0.0, -5.0, 0.0]
+
+[camera]
+eye = [0.0, 0.0, 3.05]
+target = [0.0, 0.0, 0.0]
+up = [0.0, 1.0, 0.0]
+fov_y_deg = 36.0
+near = 0.1
+far = 20.0
+
+[render]
+width = 1280
+height = 720
+mode = "hq"
+bloom = false
+edl = false
+tonemap = "identity"
+exposure = 1.0
+# GitHub dark page #0d1117 in linear sRGB.
+background = [0.00402472, 0.00560539, 0.00856813]
+
+[[render.post_pass]]
+name = "glitch"
+after = "tonemap"
+wgsl_file = "glitch.wgsl"

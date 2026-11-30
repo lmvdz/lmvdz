@@ -1,0 +1,6 @@
+# Render pipeline intermediates (regenerate with anim/prep.py and pck render).
+anim/clouds/
+anim/frames/
+anim/test/
+anim/out/
+anim/check.toml
