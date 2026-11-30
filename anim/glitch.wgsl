@@ -1,6 +1,6 @@
 // Screen-space glitch on the final linear colour, keyed to the morph schedule of piece.pcks:
-// every 6.5 s segment holds 5 s, then morphs for 1.5 s. Quiet during holds, so empty pixels stay
-// exactly the page background; during a morph, row blocks tear sideways and channels split.
+// every 6.5 s segment holds 5 s, then morphs for 1.5 s. Full strength through each morph, plus
+// two short hits inside every hold; otherwise quiet, so empty pixels stay the page background.
 
 fn glitch_hash(p: vec2<f32>) -> vec2<f32> {
     let q = vec2<f32>(dot(p, vec2<f32>(127.1, 311.7)), dot(p, vec2<f32>(269.5, 183.3)));
@@ -8,12 +8,16 @@ fn glitch_hash(p: vec2<f32>) -> vec2<f32> {
 }
 
 fn glitch_envelope(time: f32) -> f32 {
-    let u = (time - 6.5 * floor(time / 6.5) - 5.0) / 1.5;
-    if (u <= 0.0 || u >= 1.0) {
-        return 0.0;
+    let local = time - 6.5 * floor(time / 6.5);
+    let u = (local - 5.0) / 1.5;
+    if (u > 0.0 && u < 1.0) {
+        let s = sin(3.14159265 * u);
+        return s * s;
     }
-    let s = sin(3.14159265 * u);
-    return s * s;
+    // Hits of 0.17 s and 0.12 s inside the hold.
+    let h1 = clamp((local - 1.6) / 0.17, 0.0, 1.0);
+    let h2 = clamp((local - 3.7) / 0.12, 0.0, 1.0);
+    return 0.45 * sin(3.14159265 * h1) + 0.3 * sin(3.14159265 * h2);
 }
 
 fn glitch_load(p: vec2<i32>) -> vec4<f32> {
@@ -28,16 +32,17 @@ fn post_pixel(color: vec4<f32>, depth: f32, coord: vec2<i32>) -> vec4<f32> {
         return color;
     }
     let tick = floor(time * 24.0);
-    let row = glitch_hash(vec2<f32>(floor(f32(coord.y) / 7.0), tick));
-    let block = glitch_hash(vec2<f32>(floor(f32(coord.y) / 41.0), tick + 17.0));
+    let scale = f32(textureDimensions(src_color).x) / 1280.0;
+    let row = glitch_hash(vec2<f32>(floor(f32(coord.y) / 6.0), tick));
+    let block = glitch_hash(vec2<f32>(floor(f32(coord.y) / 40.0), tick + 17.0));
     var shift = 0.0;
     if (row.y > 1.0 - 0.3 * env) {
-        shift = (row.x - 0.5) * 90.0 * env;
+        shift = (row.x - 0.5) * 90.0 * env * scale;
     }
     if (block.y > 1.0 - 0.18 * env) {
-        shift = shift + (block.x - 0.5) * 240.0 * env;
+        shift = shift + (block.x - 0.5) * 240.0 * env * scale;
     }
-    let split = i32(round(7.0 * env));
+    let split = i32(round(7.0 * env * scale));
     let p = coord + vec2<i32>(i32(round(shift)), 0);
     let r = glitch_load(p + vec2<i32>(split, 0));
     let g = glitch_load(p);

@@ -41,8 +41,17 @@ unlit = true
 two_sided = true
 point_size = 1.0
 script_file = "piece.pcks"
-# Matches the sway loop in piece.pcks, which swings between -5 and +5 degrees.
-rotation = [0.0, -5.0, 0.0]
+
+[[object]]
+# Particles shed by the current reference; same morph chain and camera moves as `piece`.
+name = "dust"
+source = "ref01"
+blend = "additive"
+unlit = true
+density = 0.35
+point_size = 1.0
+energy = 0.6
+script_file = "dust.pcks"
 
 [camera]
 eye = [0.0, 0.0, 3.05]
@@ -53,8 +62,9 @@ near = 0.1
 far = 20.0
 
 [render]
-width = 1280
-height = 720
+# Rendered at the README display width so the 2x2 dither cells land on whole pixels.
+width = 900
+height = 506
 mode = "hq"
 bloom = false
 edl = false
@@ -67,3 +77,8 @@ background = [0.00402472, 0.00560539, 0.00856813]
 name = "glitch"
 after = "tonemap"
 wgsl_file = "glitch.wgsl"
+
+[[render.post_pass]]
+name = "dither"
+after = "glitch"
+wgsl_file = "dither.wgsl"
