@@ -1,5 +1,6 @@
-# lmvdz profile loop: a point-cloud dragon; the camera pushes into its flank, the scales settle
-# into the Dagon mark, and a dive through the red pair lands back on the dragon. T = 16 s.
+# lmvdz profile loop: a point-cloud serpent; the camera pushes into its scales, the scales
+# outside the Dagon mark dissolve, two turn red, and a dive into a red scale fades back to the
+# serpent. T = 16 s.
 #
 #   pck render profile.toml --sequence frames --frames 384 --dt 0.041666667   (24 fps)
 version = 1
@@ -7,11 +8,8 @@ version = 1
 [assets.dragon]
 path = "clouds/dragon.ply"
 point_mass = "equal"
-[assets.closeup]
-path = "clouds/closeup.ply"
-point_mass = "equal"
-[assets.logo]
-path = "clouds/logo.ply"
+[assets.field]
+path = "clouds/field.ply"
 point_mass = "equal"
 
 [[object]]

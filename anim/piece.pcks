@@ -1,54 +1,55 @@
-// Dragon -> scales -> Dagon mark -> through the red pair -> dragon. Loop period T = 16 s.
+// Serpent -> into its scales -> the Dagon mark -> into a red scale -> serpent. T = 16 s.
 //
-//  0.0 -  6.5  push into the dragon's flank (scale 1 -> 4); at 4.5 the flank morphs into the
-//              scale close-up, which prep.py built inside that zoom window
-//  6.5 -  9.0  close-up holds; its centre scale glows
-//  9.0 - 10.5  the scales settle into the mark; two turn red
-// 10.5 - 13.0  the mark holds; a light band crosses it
-// 13.0 - 14.2  dive into the red pair (scale 4 -> 20)
-// 14.2 - 16.0  the transform resets to identity while the point program keeps the mark where it
-//              was (thru); the red keeps expanding past the camera and the whole dragon grows out
-//              of it, landing exactly on the frame-0 state.
+//  0.0 -  7.0  one push into the top of the right loop (scale 1 -> 5). From 4 s the dragon's
+//              light net settles, centre first, onto the field's net (field.ply, laid out by
+//              prep.py at exactly this zoom), so the picture keeps its look while it reshapes
+//  7.0 - 12.5  the push creeps on (5 -> 5.4): the scales fill in as the net fades (7-8.2 s), the
+//              scales outside the mark dissolve outermost ring first (8.2-9.6 s), two scales
+//              flicker red and stay (9.6-10.9 s), the mark holds
+// 12.5 - 13.8  dive into the left red scale (scale -> 45)
+// 13.8 - 15.8  the transform resets to identity while the point program keeps the red scale
+//              where the dive left it (thru); every point dips to the page colour and the serpent
+//              fades in on the same per-point schedule
+// 15.8 - 16.0  the serpent holds; frame 16 s is frame 0
 // Every time term has a period dividing T.
 
-param sweep = vec4(0, 0, 1, 1);        // xyz: stagger direction, w: stagger spread
-param fx = vec4(0.05, 1.2, 0.3, 0);    // x: depth scatter, y: glitch, z: seed share of the stagger
-param look = vec4(0.6, 0.02, 0, 0);    // x: light band, y: ripple, z: centre glow
-param focus = vec4(0, 0, 0, 1);        // xyz: centre of the current frame, w: its zoom
-param thru = vec4(0.2258, 0.1639, -0.0133, 0);  // xyz: red pair centre, w: 1 while diving through it
+param fx = vec4(0.008, 0.4, 0.35, 1);  // x: depth scatter, y: glitch, z: seed share, w: centre-out
+param stage = vec4(0, 0, 0, 0);        // x: outer dissolve, y: red, z: crossfade mode, w: fill
+param thru = vec4(0.7219, 0.414, 0.012, 0);  // xyz: left red scale, w: 1 while diving through it
 
 fn flat(v) = v * vec3(1, 1, 0);
+// Codes (prep.py): 5 net, 10-99 outer scale (10 + 4 ring + jitter), 200 mark, 201-202 red, 255 dragon.
+fn between(c, lo, hi) = step(lo, c) * step(c, hi);
 
 timeline {
   loop {
     par {
-      { tween scale to 4 over 6.5 ease cubic; }
-      { tween position to vec3(-1.024, -0.72, 0) over 6.5 ease cubic; }
-      { wait 4.5; set sweep = vec4(0.7, -0.7, 0, 2.5); set fx = vec4(0.03, 0.8, 0.25, 0); morph "closeup" over 2; }
-      { wait 4.5; tween look to vec4(0, 0.03, 0.7, 0) over 2 ease cubic; }
-      { wait 4.5; tween focus to vec4(0.256, 0.18, 0, 4) over 2 ease cubic; }
+      { tween scale to 5 over 7 ease cubic; }
+      { tween position to vec3(-3.84, -2.07, 0) over 7 ease cubic; }
+      { wait 4; morph "field" over 3; }
     }
-    wait 2.5;
-    set sweep = vec4(-1, 1, 0, 2.5); set fx = vec4(0.02, 1.0, 0.2, 0);
     par {
-      { morph "logo" over 1.5; }
-      { tween look to vec4(1, 0.012, 0, 0) over 1.5 ease cubic; }
+      { tween scale to 5.4 over 5.5 ease linear; }
+      { tween position to vec3(-4.1472, -2.2356, 0) over 5.5 ease linear; }
+      {
+        tween stage to vec4(0, 0, 0, 1) over 1.2 ease cubic;
+        tween stage to vec4(1, 0, 0, 1) over 1.4 ease linear;
+        tween stage to vec4(1, 1, 0, 1) over 1.3 ease linear;
+      }
     }
-    wait 2.5;
     par {
-      { tween scale to 20 over 1.2 ease in; }
-      { tween position to vec3(-4.516, -3.278, 0.266) over 1.2 ease in; }
+      { tween scale to 45 over 1.3 ease in; }
+      { tween position to vec3(-32.4855, -18.63, -0.54) over 1.3 ease in; }
     }
     // Same world positions, now carried by the point program instead of the transform.
-    set scale = 1; set position = vec3(0, 0, 0); set thru = vec4(0.2258, 0.1639, -0.0133, 1);
-    set sweep = vec4(0, 0, 1, 1); set fx = vec4(0.05, 1.2, 0.3, 0);
-    par {
-      { morph "dragon" over 1.8; }
-      { tween look to vec4(0.6, 0.02, 0, 0) over 1.8 ease cubic; }
-      { tween focus to vec4(0, 0, 0, 1) over 1.8 ease cubic; }
-    }
+    set scale = 1; set position = vec3(0, 0, 0); set thru = vec4(0.7219, 0.414, 0.012, 1);
+    set stage = vec4(1, 1, 1, 1); set fx = vec4(0, 0.9, 1, 0);
+    morph "dragon" over 2;
     // Runs in the step the morph completes, so no frame sees the dragon remapped.
-    set thru = vec4(0.2258, 0.1639, -0.0133, 0);
+    set thru = vec4(0.7219, 0.414, 0.012, 0); set stage = vec4(0, 0, 0, 0); set fx = vec4(0.008, 0.4, 0.35, 1);
+    // The first frames after a morph completes still show its last samples; let them pass
+    // before the loop point.
+    wait 0.2;
   }
 }
 
@@ -56,26 +57,33 @@ point {
   // Register discipline: expressions of only params/time are hoisted and held from the program
   // start, so such terms mix in z0 (0 for every real point) at their innermost operation.
   let z0 = step(9999, abs(a.pos.x));
-  let ph = time * 0.392699082 + z0;
-  // Parametric stagger: a point starts when the sweep front or its own seed reaches it.
-  let front = dot(normalize(sweep.xyz + z0), (a.pos - focus.xyz) * focus.w) * 0.3 + 0.5;
-  let e = quintic(clamp(t * (sweep.w + z0 + 1) - clamp(mix(front, seed.w, fx.z), 0, 1) * sweep.w, 0, 1));
-  let bump = sin(e * PI);
-  // Diving through: the mark keeps the world position the zoom gave it (x20 about the red pair)
-  // and keeps expanding at the dive's rate; the dragon grows from 6% to full size.
-  let pa = a.pos + ((a.pos - thru.xyz) * (20 + 48 * t) - a.pos) * thru.w;
-  let p = mix(pa, b.pos * (1 - (1 - e) * 0.94 * thru.w), e);
-  let q = (p - focus.xyz) * focus.w;
-  let g = hash(vec4(floor(q.y * 36), floor(ph * 61.115498), 1, 0));
-  // Light band crossing the frame diagonally every 4 s.
-  let band = look.x * (1 - smoothstep(0, 0.3, abs(q.x * 0.7 + q.y * 0.7 + 2.2 - fract(ph * 0.636619772) * 4.4)));
+  let page = vec3(0.00402472, 0.00560539, 0.00856813);
+  let h = hash(vec4(seed.xyz, 5));
+  let rel = flat(a.pos - vec3(0.768, 0.414, 0));
+  let rad = clamp(length(rel) * 6, 0, 1);
 
-  let lit = 1 + band * 1.2 + look.z * (1 - smoothstep(0, 0.4, length(flat(q)))) * (0.5 + 0.5 * sin(ph * 8));
-  // While diving through, the expanding mark fades out so the dragon emerges from darkness.
-  let base = mix(a.color * (1 - smoothstep(0, 0.45, t) * thru.w), b.color, e) * lit;
-  color = mix(base, vec3(0.92, 0.12, 0.16) * (0.6 + luma(base) * 3), clamp(step(0.88, g.z) * bump * fx.y, 0, 1));
+  // Current cloud (a): net fades and scales fill in (w), outer scales dissolve ring by ring
+  // (x), the red pair flickers in (y).
+  let code = floor(a.alpha * 255 + 0.5);
+  let lose = between(code, 9.5, 99.5) * clamp((stage.x + z0) * 10.5 - (9 - (code - 10) / 4), 0, 1);
+  // Dissolving scales drift outward from the mark.
+  let drift = rel * (lose * 0.25);
+  let filled = step(mix(h.z, rad, 0.5), (stage.w + z0) * 1.05);
+  let shown = (1 - between(code, 4.5, 5.5) * filled) * (1 - between(code, 9.5, 202.5) * (1 - filled)) * (1 - step(h.w, lose));
+  let flick = max(step(hash(vec4(code, floor(time * 18 + z0), 2, 0)).x, (stage.y + z0) * 1.4 - 0.25), smoothstep(0.8, 1, stage.y + z0));
+  let ca = mix(page, mix(a.color, vec3(0.79, 0.022, 0.026) * (0.7 + 0.6 * luma(a.color)), between(code, 200.5, 202.5) * flick), shown);
+  // Target cloud (b): while morphing onto the field its scales are still unfilled.
+  let cb = mix(b.color, page, between(floor(b.alpha * 255 + 0.5), 9.5, 202.5) * (1 + z0 - stage.w));
 
-  // Slice tearing mid-morph, depth scatter, band lift and a slow ripple, all in frame units.
-  let d = vec3((g.x - 0.5) * 0.7 * step(0.75, g.y) * bump * fx.y, 0, band * 0.12 + look.y * sin(q.x * 5 + q.y * 3 - ph * 4)) + (seed.xyz * 2 - 1) * (bump * fx.x);
-  pos = p + d / (focus.w + z0);
+  // Stagger: centre-out from the zoom target (fx.w = 1) or per point (fx.w = 0).
+  // Each point travels in a quarter of the morph, so a front sweeps through instead of a fog.
+  let e = quintic(clamp((t + z0) * 4 - clamp(mix(mix(h.x, rad, fx.w + z0), h.y, fx.z), 0, 1) * 3, 0, 1));
+  // Diving through: the red scale keeps the world position the dive gave it (x45 about its
+  // centre) and keeps expanding; crossfade mode dips every point through the page colour and
+  // swaps cloud at mid-way, when it is invisible.
+  let w = mix(e, step(0.5, e), stage.z + z0);
+  // Points in flight dim, so the reshaping reads as a sweep of sparks rather than a fog.
+  color = mix(page, mix(ca, cb, w), mix(1 - 0.85 * sin(e * PI), abs(2 * e - 1), stage.z + z0));
+  alpha = 1;
+  pos = mix(a.pos + ((a.pos - thru.xyz) * (45 + 30 * (t + z0)) - a.pos) * (thru.w + z0), b.pos, w) + drift + (h.xyz * 2 - 1) * (sin(e * PI) * (fx.x + z0));
 }

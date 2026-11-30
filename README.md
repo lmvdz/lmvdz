@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/abyss.png">
   <source type="image/avif" srcset="assets/abyss.avif">
-  <img src="assets/abyss.png" width="900" alt="A point-cloud serpent dragon covered in a net of scales; the view pushes into its flank until a few scales fill the frame, they settle into the Dagon mark of scales with two red ones, and a dive through the red pair lands back on the whole dragon.">
+  <img src="assets/abyss.png" width="900" alt="A point-cloud serpent with a net of scales; the view pushes into its coils until the scales fill the frame, the net reshapes into the Dagon mark's lattice, the outer scales dissolve to leave the mark, two scales flicker red, and a dive into a red scale fades back to the serpent.">
 </picture>
 
 <p align="center">

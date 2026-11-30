@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuilds assets/abyss.avif and assets/abyss.png from refs/{dragon,closeup,logo}.png.
+# Rebuilds assets/abyss.avif and assets/abyss.png from refs/{dragon,logo}.png.
 #   PCK=path/to/pck ./build.sh
 # Needs Python with torch + transformers (Depth Anything V2) and ffmpeg with libaom-av1.
 set -euo pipefail
