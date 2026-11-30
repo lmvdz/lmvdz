@@ -1,23 +1,24 @@
-// Screen-space glitch on the final linear colour, keyed to the morph schedule of piece.pcks:
-// every 6.5 s segment holds 5 s, then morphs for 1.5 s. Full strength through each morph, plus
-// two short hits inside every hold; otherwise quiet, so empty pixels stay the page background.
+// Screen-space glitch on the final linear colour, keyed to the schedule of piece.pcks (T = 16 s):
+// the flank -> close-up morph (4.5-6.5 s), the close-up -> mark morph (9-10.5 s) and the dive
+// through the red pair (13.9-16 s). Quiet otherwise, so empty pixels stay the page background.
 
 fn glitch_hash(p: vec2<f32>) -> vec2<f32> {
     let q = vec2<f32>(dot(p, vec2<f32>(127.1, 311.7)), dot(p, vec2<f32>(269.5, 183.3)));
     return fract(sin(q) * 43758.5453);
 }
 
-fn glitch_envelope(time: f32) -> f32 {
-    let local = time - 6.5 * floor(time / 6.5);
-    let u = (local - 5.0) / 1.5;
-    if (u > 0.0 && u < 1.0) {
-        let s = sin(3.14159265 * u);
-        return s * s;
+fn glitch_window(local: f32, start: f32, len: f32) -> f32 {
+    let u = (local - start) / len;
+    if (u <= 0.0 || u >= 1.0) {
+        return 0.0;
     }
-    // Hits of 0.17 s and 0.12 s inside the hold.
-    let h1 = clamp((local - 1.6) / 0.17, 0.0, 1.0);
-    let h2 = clamp((local - 3.7) / 0.12, 0.0, 1.0);
-    return 0.45 * sin(3.14159265 * h1) + 0.3 * sin(3.14159265 * h2);
+    let s = sin(3.14159265 * u);
+    return s * s;
+}
+
+fn glitch_envelope(time: f32) -> f32 {
+    let local = time - 16.0 * floor(time / 16.0);
+    return max(max(0.8 * glitch_window(local, 4.5, 2.0), glitch_window(local, 9.0, 1.5)), glitch_window(local, 13.9, 2.1));
 }
 
 fn glitch_load(p: vec2<i32>) -> vec4<f32> {

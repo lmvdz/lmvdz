@@ -35,7 +35,11 @@ fn post_pixel(color: vec4<f32>, depth: f32, coord: vec2<i32>) -> vec4<f32> {
             sum += textureLoad(src_color, min(o + vec2<i32>(dx, dy), dims - vec2<i32>(1)), 0);
         }
     }
-    let c = sum / f32(DITHER_CELL * DITHER_CELL);
+    // Rounded-rectangle fade at the frame edges: when the zoom fills the frame, the picture
+    // still dissolves into the page instead of ending at the image border.
+    let uv = (vec2<f32>(o) + vec2<f32>(f32(DITHER_CELL) * 0.5)) / vec2<f32>(dims) * 2.0 - vec2<f32>(1.0);
+    let r = pow(pow(abs(uv.x), 6.0) + pow(abs(uv.y), 6.0), 1.0 / 6.0);
+    let c = sum / f32(DITHER_CELL * DITHER_CELL) * (1.0 - smoothstep(0.8, 0.99, r));
     let page = dither_to_srgb(clamp(c.rgb + PAGE_LINEAR * (1.0 - c.a), vec3<f32>(0.0), vec3<f32>(1.0)));
     let n = clamp((page - PAGE_SRGB) / (vec3<f32>(1.0) - PAGE_SRGB), vec3<f32>(0.0), vec3<f32>(1.0));
     let q = min(floor(n * DITHER_LEVELS + vec3<f32>(bayer4(cell))), vec3<f32>(DITHER_LEVELS));

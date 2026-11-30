@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/abyss.png">
   <source type="image/avif" srcset="assets/abyss.avif">
-  <img src="assets/abyss.png" width="900" alt="A point-cloud loop that glitches and morphs through nine pictures: a mark of fish scales with one red pair, a sea beast rising from a jar, a black sun of tentacles, a torii gate in a beam of light, a drowned head behind a torii, a ship inside a breaking wave, a split orb, an eye above the water, and an octopus in a beanie.">
+  <img src="assets/abyss.png" width="900" alt="A point-cloud serpent dragon covered in a net of scales; the view pushes into its flank until a few scales fill the frame, they settle into the Dagon mark of scales with two red ones, and a dive through the red pair lands back on the whole dragon.">
 </picture>
 
 <p align="center">
