@@ -35,10 +35,11 @@ CREAM = np.array([0.86, 0.84, 0.79], np.float32)
 NET = np.array([0.9, 0.88, 0.82], np.float32)
 # Share of the field window's points on scales; the rest draw the net between them.
 SCALE_SHARE = 0.6
-# Zoom target on the dragon (image uv (0.74, 0.27), the top of the right loop, where the scales
-# run in rows like the mark's) and the zoom at which the dragon's scales match the mark's.
-FOCUS = np.array([(0.74 * 2 - 1) * HALF_W, (1 - 0.27 * 2) * HALF_H], np.float32)
-ZOOM = 5.0
+# Zoom target on the dragon (image uv (0.73, 0.60), the lower right loop, where the body fills
+# the whole zoomed frame and its scales run in rows like the mark's) and the zoom at which the
+# dragon's scale pitch matches the mark's.
+FOCUS = np.array([(0.73 * 2 - 1) * HALF_W, (1 - 0.60 * 2) * HALF_H], np.float32)
+ZOOM = 6.0
 # Window around FOCUS, in object units: the frame at ZOOM plus room for the creep and the dive.
 WIN = np.array([HALF_W / ZOOM * 1.3, HALF_H / ZOOM * 1.3], np.float32)
 N_OUT = 400_000
