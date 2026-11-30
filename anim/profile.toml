@@ -1,8 +1,8 @@
 # lmvdz profile loop: a point-cloud serpent; the camera pushes into its scales, the scales
 # outside the Dagon mark dissolve, two turn red, and a dive into a red scale fades back to the
-# serpent. T = 16 s.
+# serpent. T = 24 s.
 #
-#   pck render profile.toml --sequence frames --frames 384 --dt 0.041666667   (24 fps)
+#   pck render profile.toml --sequence frames --frames 576 --dt 0.041666667   (24 fps)
 version = 1
 
 [assets.dragon]

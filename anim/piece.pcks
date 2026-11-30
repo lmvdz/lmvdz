@@ -1,21 +1,23 @@
-// Serpent -> into its scales -> the Dagon mark -> into a red scale -> serpent. T = 16 s.
+// Serpent -> into its scales -> the Dagon mark -> into a red scale -> serpent. T = 24 s.
 //
-//  0.0 -  7.0  one push into the lower right loop (scale 1 -> 6). From 4 s the dragon's
+//  0.0 - 10.5  one push into the lower right loop (scale 1 -> 6) while the view rolls 5 degrees
+//              so the serpent's scale rows lie level like the mark's. From 6 s the serpent's
 //              light net settles, centre first, onto the field's net (field.ply, laid out by
 //              prep.py at exactly this zoom), so the picture keeps its look while it reshapes
-//  7.0 - 12.5  the push creeps on (6 -> 6.4): the scales fill in as the net fades (7-8.2 s), the
-//              scales outside the mark dissolve outermost ring first (8.2-9.6 s), two scales
-//              flicker red and stay (9.6-10.9 s), the mark holds
-// 12.5 - 13.8  dive into the left red scale (scale -> 54)
-// 13.8 - 15.8  the transform resets to identity while the point program keeps the red scale
+// 10.5 - 18.75 the push creeps on (6 -> 6.3) and the field relaxes from the serpent's scale pitch
+//              to the mark's (10.5-14.4 s): the scales fill in as the net fades
+//              (10.5-12.3 s), the scales outside the mark dissolve outermost ring first
+//              (12.3-14.4 s), two scales flicker red and stay (14.4-16.35 s), the mark holds
+// 18.75 - 20.7 dive into the left red scale (scale -> 54)
+// 20.7 - 23.7  the transform resets to identity while the point program keeps the red scale
 //              where the dive left it (thru); every point dips to the page colour and the serpent
 //              fades in on the same per-point schedule
-// 15.8 - 16.0  the serpent holds; frame 16 s is frame 0
+// 23.7 - 24.0  the serpent holds; frame 24 s is frame 0
 // Every time term has a period dividing T.
 
 param fx = vec4(0.008, 0.4, 0.35, 1);  // x: depth scatter, y: glitch, z: seed share, w: centre-out
 param stage = vec4(0, 0, 0, 0);        // x: outer dissolve, y: red, z: crossfade mode, w: fill
-param shape = vec4(1.15, 1.6, 1, 0); // field stretched to the serpent's scale pitch, relaxed while the scales fill
+param shape = vec4(1.39, 1.8, 1, 0);   // xyz: field stretch to the serpent's scale pitch, w: serpent roll (rad)
 param thru = vec4(0.6976, -0.18, 0.01, 0);  // xyz: left red scale, w: 1 while diving through it
 
 fn flat(v) = v * vec3(1, 1, 0);
@@ -25,33 +27,34 @@ fn between(c, lo, hi) = step(lo, c) * step(c, hi);
 timeline {
   loop {
     par {
-      { tween scale to 6 over 7 ease cubic; }
-      { tween position to vec3(-4.416, 1.08, 0) over 7 ease cubic; }
-      { wait 4; morph "field" over 3; }
+      { tween scale to 6 over 10.5 ease cubic; }
+      { tween position to vec3(-4.416, 1.08, 0) over 10.5 ease cubic; }
+      { tween shape to vec4(1.39, 1.8, 1, 0.087) over 10.5 ease cubic; }
+      { wait 6; morph "field" over 4.5; }
     }
     par {
-      { tween scale to 6.4 over 5.5 ease linear; }
-      { tween position to vec3(-4.7104, 1.152, 0) over 5.5 ease linear; }
-      { tween shape to vec4(1, 1, 1, 0) over 1.2 ease cubic; }
+      { tween scale to 6.3 over 8.25 ease linear; }
+      { tween position to vec3(-4.6368, 1.134, 0) over 8.25 ease linear; }
+      { tween shape to vec4(1, 1, 1, 0.087) over 3.9 ease cubic; }
       {
-        tween stage to vec4(0, 0, 0, 1) over 1.2 ease cubic;
-        tween stage to vec4(1, 0, 0, 1) over 1.4 ease linear;
-        tween stage to vec4(1, 1, 0, 1) over 1.3 ease linear;
+        tween stage to vec4(0, 0, 0, 1) over 1.8 ease cubic;
+        tween stage to vec4(1, 0, 0, 1) over 2.1 ease linear;
+        tween stage to vec4(1, 1, 0, 1) over 1.95 ease linear;
       }
     }
     par {
-      { tween scale to 54 over 1.3 ease in; }
-      { tween position to vec3(-37.6704, 9.72, -0.54) over 1.3 ease in; }
+      { tween scale to 54 over 1.95 ease in; }
+      { tween position to vec3(-37.6704, 9.72, -0.54) over 1.95 ease in; }
     }
     // Same world positions, now carried by the point program instead of the transform.
     set scale = 1; set position = vec3(0, 0, 0); set thru = vec4(0.6976, -0.18, 0.01, 1);
-    set stage = vec4(1, 1, 1, 1); set fx = vec4(0, 0.9, 1, 0);
-    morph "dragon" over 2;
+    set stage = vec4(1, 1, 1, 1); set fx = vec4(0, 0.9, 1, 0); set shape = vec4(1, 1, 1, 0);
+    morph "dragon" over 3;
     // Runs in the step the morph completes, so no frame sees the dragon remapped.
-    set thru = vec4(0.6976, -0.18, 0.01, 0); set stage = vec4(0, 0, 0, 0); set shape = vec4(1.15, 1.6, 1, 0); set fx = vec4(0.008, 0.4, 0.35, 1);
+    set thru = vec4(0.6976, -0.18, 0.01, 0); set stage = vec4(0, 0, 0, 0); set shape = vec4(1.39, 1.8, 1, 0); set fx = vec4(0.008, 0.4, 0.35, 1);
     // The first frames after a morph completes still show its last samples; let them pass
     // before the loop point.
-    wait 0.2;
+    wait 0.3;
   }
 }
 
@@ -89,8 +92,11 @@ point {
   // sliding into place; the rest dim slightly in flight.
   color = mix(page, mix(ca, cb, mix(w, smoothstep(0, 0.03, e), hb)), mix(1 - 0.6 * sin(e * PI), abs(2 * e - 1), stage.z + z0));
   alpha = 1;
-  // The field is drawn stretched to the serpent's scale pitch until the scales fill in.
-  let pa = vec3(0.736, -0.18, 0) + (a.pos - vec3(0.736, -0.18, 0)) * mix(shape.xyz, vec3(1, 1, 1), step(254.5, code));
-  let pb = vec3(0.736, -0.18, 0) + (b.pos - vec3(0.736, -0.18, 0)) * mix(shape.xyz, vec3(1, 1, 1), step(254.5, floor(b.alpha * 255 + 0.5)));
+  // The field is drawn stretched to the serpent's scale pitch until the scales fill in; the
+  // serpent rolls about the zoom target so its scale rows lie level with the field's.
+  let da = step(254.5, code);
+  let pa = vec3(0.736, -0.18, 0) + rotate_z((a.pos - vec3(0.736, -0.18, 0)) * mix(shape.xyz, vec3(1, 1, 1), da), (shape.w + z0) * da);
+  let db = step(254.5, floor(b.alpha * 255 + 0.5));
+  let pb = vec3(0.736, -0.18, 0) + rotate_z((b.pos - vec3(0.736, -0.18, 0)) * mix(shape.xyz, vec3(1, 1, 1), db), (shape.w + z0) * db);
   pos = mix(pa + ((pa - thru.xyz) * (54 + 36 * (t + z0)) - pa) * (thru.w + z0), pb, w) + drift + (h.xyz * 2 - 1) * (sin(e * PI) * (fx.x + z0));
 }
